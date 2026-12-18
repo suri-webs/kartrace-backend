@@ -10,6 +10,7 @@ export interface RoomPlayer {
   slot: number;
   color: number;
   ready: boolean;
+  mic: boolean;
   finished: boolean;
   finishTimeMs: number;
 }

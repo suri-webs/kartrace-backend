@@ -89,6 +89,7 @@ export class RoomService {
       trackId?: string;
       totalLaps?: number;
       aiFill?: boolean;
+      mic?: boolean;
     },
   ): RaceRoom {
     this.removeClientFromRoom(client);
@@ -102,6 +103,7 @@ export class RoomService {
       slot: 0,
       color: SLOT_COLORS[0],
       ready: true,
+      mic: Boolean(opts.mic),
       finished: false,
       finishTimeMs: 0,
     };
@@ -123,7 +125,7 @@ export class RoomService {
   joinRoom(
     client: ConnectedClient,
     roomCodeRaw: string,
-    opts: { name?: string; carId?: string; characterId?: string },
+    opts: { name?: string; carId?: string; characterId?: string; mic?: boolean },
   ): { ok: true; room: RaceRoom } | { ok: false; error: string } {
     const code = String(roomCodeRaw || '').trim().toUpperCase();
     const room = this.rooms.get(code);
@@ -150,6 +152,7 @@ export class RoomService {
       slot,
       color: SLOT_COLORS[slot % SLOT_COLORS.length],
       ready: false,
+      mic: Boolean(opts.mic),
       finished: false,
       finishTimeMs: 0,
     };

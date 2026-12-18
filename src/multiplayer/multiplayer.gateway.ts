@@ -388,6 +388,39 @@ export class MultiplayerGateway
         break;
       }
 
+      case 'voice_state': {
+        const room = this.roomService.getRoomForClient(client);
+        const player = room?.players.get(client.id);
+        if (!room || !player) return;
+        player.mic = Boolean(msg.micEnabled);
+        this.broadcastRoom(
+          room,
+          {
+            type: 'voice_state',
+            playerId: client.id,
+            micEnabled: player.mic,
+            speaking: Boolean(msg.speaking),
+          },
+          client.id,
+        );
+        break;
+      }
+
+      case 'voice_signal': {
+        const room = this.roomService.getRoomForClient(client);
+        if (!room || !room.players.has(client.id)) return;
+        const targetClient = this.roomService.clients.get(msg.targetId);
+        if (targetClient && targetClient.roomCode === room.code) {
+          this.sendJson(targetClient.socket, {
+            type: 'voice_signal',
+            fromId: client.id,
+            desc: msg.desc || null,
+            candidate: msg.candidate || null,
+          });
+        }
+        break;
+      }
+
       default:
         break;
     }
